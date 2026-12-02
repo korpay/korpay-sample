@@ -42,7 +42,9 @@ if (!$isAuthSuccess) {
  * 승인 API를 날리기 전에 이미 처리된 주문인지 확인합니다.
  * 또는 PRG 패턴을 적용합니다. ( 해당 샘플 파일에서는 PRG 패턴이 적용되어있습니다. )
 
-     $dbOrder = $db->query("SELECT status,amount FROM orderTable WHERE order_no = '$orderNumber'");
+     $stmt = $db->prepare("SELECT status,amount FROM orderTable WHERE order_no = ?");
+     $stmt->execute([$orderNumber]);
+     $dbOrder = $stmt->fetch();
      // 이미 결제된 건이면 승인 요청 건너뛰고 바로 성공 페이지로
      if ($dbOrder['status'] === 'PAID') {
          header("Location: success.php?orderNumber=" . $orderNumber);
